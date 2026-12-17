@@ -110,16 +110,6 @@ jobs:
           
           echo "✅ Deployment to ${{ steps.vars.outputs.environment }} complete!"
 
-      - name: Flush caches
-        run: |
-          echo "Flushing WordPress caches..."
-          
-          ssh -i ~/.ssh/kinsta_key -p ${{ steps.vars.outputs.port }} \
-            ${{ steps.vars.outputs.user }}@${{ steps.vars.outputs.host }} \
-            "cd ${{ steps.vars.outputs.plugins_base }}/../.. && wp cache flush --allow-root && wp transient delete --all --allow-root || true"
-          
-          echo "✅ Cache flush complete!"
-
       - name: Cleanup
         if: always()
         run: rm -f ~/.ssh/kinsta_key
