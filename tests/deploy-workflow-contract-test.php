@@ -71,7 +71,9 @@ foreach (['staging' => $staging, 'production' => $production] as $name => $job) 
     hp_ssr_deploy_assert($rsync !== false && str_contains($job, "--exclude-from='.github/deploy-exclude.txt'"), "$name job must rsync with deploy-exclude.");
     hp_ssr_deploy_assert($prune !== false && $rsync !== false && $prune > $rsync, "$name job must prune dev-only paths after rsync.");
     hp_ssr_deploy_assert($purge !== false && $rsync !== false && $purge > $rsync, "$name job must purge the Kinsta page cache after rsync.");
-    hp_ssr_deploy_assert($purge !== false && preg_match('/wp kinsta cache purge --all"\n/', substr($job, (int) $purge)) === 1, "$name purge must run wp kinsta cache purge --all without swallowing failure.");
+    hp_ssr_deploy_assert($purge !== false && preg_match('/wp kinsta cache purge --site && wp kinsta cache purge --cdn"\n/', substr($job, (int) $purge)) === 1, "$name purge must run the page and CDN purges without swallowing failure.");
+    // #866: no whole object-cache flush or site-wide transient wipe on deploy.
+    hp_ssr_deploy_assert(!str_contains($job, 'kinsta cache purge --all') && !str_contains($job, 'wp cache flush') && !str_contains($job, 'transient delete --all'), "$name must not empty the object cache or all transients.");
 }
 
 // Backups live outside wp-content/plugins (WordPress listed 14 stale

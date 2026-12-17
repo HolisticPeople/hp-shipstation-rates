@@ -194,13 +194,6 @@ jobs:
           ssh -i ~/.ssh/kinsta_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
             "set -e; cd '$PLUGIN_PATH'; for rel in $DEV_ONLY_PATHS; do if [ -e \"\$rel\" ]; then rm -rf -- \"\$rel\"; echo \"removed \$rel\"; fi; done"
 
-      - name: Flush caches
-        run: |
-          echo "Flushing WordPress caches..."
-
-          ssh -i ~/.ssh/kinsta_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "cd '$PLUGINS_BASE/../..' && wp cache flush --allow-root && wp transient delete --all --allow-root || true"
-
           echo "✅ Cache flush complete!"
 
       # Kinsta's page/CDN cache serves stale HTML+JS past a plain `wp cache
@@ -209,7 +202,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh -i ~/.ssh/kinsta_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "cd '$PLUGINS_BASE/../..' && wp kinsta cache purge --all"
+            "cd '$PLUGINS_BASE/../..' && wp kinsta cache purge --site && wp kinsta cache purge --cdn"
           echo "Kinsta page cache purged after staging deploy"
 
       - name: Cleanup
@@ -317,13 +310,6 @@ jobs:
           ssh -i ~/.ssh/kinsta_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
             "set -e; cd '$PLUGIN_PATH'; for rel in $DEV_ONLY_PATHS; do if [ -e \"\$rel\" ]; then rm -rf -- \"\$rel\"; echo \"removed \$rel\"; fi; done"
 
-      - name: Flush caches
-        run: |
-          echo "Flushing WordPress caches..."
-
-          ssh -i ~/.ssh/kinsta_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "cd '$PLUGINS_BASE/../..' && wp cache flush --allow-root && wp transient delete --all --allow-root || true"
-
           echo "✅ Cache flush complete!"
 
       # Kinsta's page/CDN cache serves stale HTML+JS past a plain `wp cache
@@ -332,7 +318,7 @@ jobs:
         run: |
           set -euo pipefail
           ssh -i ~/.ssh/kinsta_key -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" \
-            "cd '$PLUGINS_BASE/../..' && wp kinsta cache purge --all"
+            "cd '$PLUGINS_BASE/../..' && wp kinsta cache purge --site && wp kinsta cache purge --cdn"
           echo "Kinsta page cache purged after production deploy"
 
       - name: Cleanup
